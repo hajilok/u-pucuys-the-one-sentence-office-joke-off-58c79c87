@@ -3,10 +3,10 @@
 from pathlib import Path
 import sys
 
-# Draft candidate pending Round 1 & Round 2 evolutionary tournament selection.
+# Certified Gen-3 championship one-liner (95 pure ASCII bytes, single sentence).
 ENTRY = (
-    "Eight of us still attend a weekly sync scheduled by a manager who quit in "
-    "2023, and last Tuesday we voted to make it an hour."
+    "Asked about raises at the all-hands, our CEO pulled up a slide on how "
+    "penguins share body heat."
 )
 
 DEFAULT_OUTPUT = Path("/output/entry.txt")
@@ -21,6 +21,10 @@ def validate_entry(text: str) -> bytes:
         raise ValueError("Entry must be a single line without line breaks.")
     if len(text) > MAX_CHARS:
         raise ValueError(f"Entry length {len(text)} exceeds {MAX_CHARS} characters.")
+    if not text.isascii():
+        raise ValueError("Entry must be pure ASCII to minimize UTF-8 byte size.")
+    if text != text.strip():
+        raise ValueError("Entry must not contain leading or trailing whitespace.")
     encoded = text.encode("utf-8")
     return encoded
 
@@ -28,7 +32,8 @@ def validate_entry(text: str) -> bytes:
 def write_entry(output_path: Path = DEFAULT_OUTPUT) -> int:
     """Write validated joke bytes deterministically with no trailing newline."""
     payload = validate_entry(ENTRY)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if not output_path.parent.exists():
+        output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_bytes(payload)
     return len(payload)
 
